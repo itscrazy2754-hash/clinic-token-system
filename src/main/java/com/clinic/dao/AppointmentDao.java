@@ -1,7 +1,8 @@
 package com.clinic.dao;
 import java.sql.*;
 import java.time.*;
-
+import java.util.*;
+import java.sql.Date;
 public class AppointmentDao {
     public int book(int doctorId,String email,LocalDate date,LocalTime time) throws SQLException,ClassNotFoundException{
         Class.forName("org.mariadb.jdbc.Driver");
@@ -16,7 +17,7 @@ public class AppointmentDao {
                     LocalTime end= rs.getTime("end_time").toLocalTime();
                     int length = rs.getInt("slot_minutes");
                     long minutes = Duration.between(start,time).toMinutes();
-                    if(time.isBefore(start) || time.isBefore(end) || minutes % length !=0){
+                    if(time.isBefore(start) || !time.isBefore(end) || minutes % length !=0){
                         return -1;
                     }
                     token = (int) (minutes/length) + 1;
@@ -34,4 +35,34 @@ public class AppointmentDao {
             }    
         }
     }
+
+    public List<Map<String,Object>> findByEmail(String email) throws SQLException,ClassNotFoundException{
+        Class.forName("org.mariadb.jdbc.Driver");
+        String sql = "SELECT d.name, a.appt_date, a.slot_time, a.token_no, a.status "
+        +"FROM appointments a "
+        +"JOIN doctors d ON a.doctor_id = d.id "
+        +"JOIN users u on a.patient_id = u.id "
+        +"WHERE u.email= ? "
+        +"ORDER BY a.appt_date, a.slot_time";
+
+       List<Map<String,Object>> list = new ArrayList<>();
+
+       try(Connection con = DriverManager.getConnection("jdbc:mariadb://localhost:3306/clinic","root","");
+       PreparedStatement ps= con.prepareStatement(sql)){
+        ps.setString(1, email);
+        try(ResultSet rs= ps.executeQuery()){
+            while(rs.next()){
+                list.add(Map.of(
+                    "doctor",rs.getString("name"),
+                    "date",rs.getString("appt_date"),
+                    "time",rs.getString("slot_time"),
+                    "token",rs.getInt("token_no"),
+                    "status",rs.getString("status")));
+            }
+        }
+       }
+       return list;
+
+    }
+
 }
