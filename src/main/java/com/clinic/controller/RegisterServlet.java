@@ -27,9 +27,9 @@ public class RegisterServlet extends HttpServlet{
         res.setContentType("text/plain;charset=UTF-8");
         try {
             new UserDao().save(name, email, phone, password);
-            res.getWriter().println("Registration successful: " + name);
+            res.sendRedirect("login.html#registered");
         } catch (SQLIntegrityConstraintViolationException e) {
-            res.getWriter().println("This email is already registered");
+            res.sendRedirect("register.html#exists");
         } catch (SQLException | ClassNotFoundException e) {
             log("Registration failed", e);
             res.getWriter().println("Something went wrong. Try again.");

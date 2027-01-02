@@ -3,11 +3,10 @@ import java.sql.*;
 import java.time.*;
 import java.util.*;
 import java.sql.Date;
+import com.clinic.util.DBUtil;
 public class AppointmentDao {
     public int book(int doctorId,String email,LocalDate date,LocalTime time) throws SQLException,ClassNotFoundException{
-        Class.forName("org.mariadb.jdbc.Driver");
-
-        try(Connection con=DriverManager.getConnection("jdbc:mariadb://localhost:3306/clinic","root","")){
+        try(Connection con = DBUtil.getConnection()){
             int token;
             try(PreparedStatement ps = con.prepareStatement("SELECT start_time,end_time,slot_minutes FROM doctors WHERE id=?")){
                 ps.setInt(1, doctorId);
@@ -80,4 +79,39 @@ public class AppointmentDao {
 
     }
 
+    public List<LocalTime> freeSlots(int doctorId,LocalDate date) throws SQLException,ClassNotFoundException{
+        Class.forName("org.mariadb.jdbc.Driver");
+        List<LocalTime> free = new ArrayList<>();
+        Set<LocalTime> booked = new HashSet<>();
+
+        try(Connection con=DriverManager.getConnection("jdbc:mariadb://localhost:3306/clinic","root","")){
+            try(PreparedStatement ps = con.prepareStatement("SELECT slot_time FROM appointments "+"WHERE doctor_id= ? AND appt_date = ? AND status <> 'CANCELLED'")){
+                ps.setInt(1, doctorId);
+                ps.setDate(2, Date.valueOf(date));
+                try(ResultSet rs= ps.executeQuery()){
+                    while(rs.next()){
+                        booked.add(rs.getTime("slot_time").toLocalTime());
+                    }
+                }
+            }
+
+            try(PreparedStatement ps= con.prepareStatement("SELECT start_time,end_time,slot_minutes FROM doctors WHERE id=?")){
+                ps.setInt(1,doctorId);
+                try(ResultSet rs  = ps.executeQuery()){
+                    if(rs.next()){
+                        LocalTime end= rs.getTime("end_time").toLocalTime();
+                        int length= rs.getInt("slot_minutes");
+                        for(LocalTime t= rs.getTime("start_time").toLocalTime();
+                    t.isBefore(end); t=t.plusMinutes(length)){
+                        if(!booked.contains(t) && LocalDateTime.of(date,t).isAfter(LocalDateTime.now())){
+                            free.add(t);
+                        }
+                    }
+                    }
+                }
+            }
+        }
+         return free;
+    }
+    
 }

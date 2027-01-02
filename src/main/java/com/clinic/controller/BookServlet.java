@@ -13,11 +13,19 @@ import java.time.*;
 public class BookServlet extends HttpServlet{
     @Override
     protected void doGet(HttpServletRequest req,HttpServletResponse res)throws ServletException,IOException{
-        HttpSession session = req.getSession(false);
-        if(session == null || session.getAttribute("userEmail") == null){
-            res.sendRedirect("login.html");
-            return;
-        }
+        String doctorId = req.getParameter("doctorId");
+        String date = req.getParameter("date");   
+        if (doctorId != null && date != null) {
+            try {
+                req.setAttribute("slots", new AppointmentDao().freeSlots(
+                    Integer.parseInt(doctorId), LocalDate.parse(date)));
+                }catch (SQLException | ClassNotFoundException e) {
+                        throw new ServletException(e);
+                } catch (RuntimeException e) {
+             req.setAttribute("message", "Invalid input");
+    }
+}
+        
         req.getRequestDispatcher("/WEB-INF/views/book.jsp").forward(req,res);
     }
 

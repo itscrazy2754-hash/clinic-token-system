@@ -1,11 +1,12 @@
 package com.clinic.dao;
 import org.mindrot.jbcrypt.BCrypt;
 import java.sql.*;
+import com.clinic.util.DBUtil;
+
 public class UserDao{
 
     public String findRole(String email) throws SQLException,ClassNotFoundException{
-        Class.forName("org.mariadb.jdbc.Driver");
-        try(Connection con = DriverManager.getConnection("jdbc:mariadb://localhost:3306/clinic","root","");
+        try(Connection con = DBUtil.getConnection();
         PreparedStatement ps = con.prepareStatement("SELECT role FROM users WHERE email=?")){
             ps.setString(1,email);
             try(ResultSet rs =ps.executeQuery()){
@@ -14,10 +15,9 @@ public class UserDao{
         }
     }
     public String checkLogin(String email,String password)throws SQLException,ClassNotFoundException{
-        Class.forName("org.mariadb.jdbc.Driver");
         String sql = "SELECT name,password_hash FROM users WHERE email = ?";
 
-        try(Connection con = DriverManager.getConnection("jdbc:mariadb://localhost:3306/clinic","root","");
+        try(Connection con = DBUtil.getConnection();
         PreparedStatement ps=con.prepareStatement(sql)){
             ps.setString(1, email);
             try(ResultSet rs=ps.executeQuery()){
@@ -30,10 +30,9 @@ public class UserDao{
 
     }
     public void save(String name,String email,String phone,String password) throws SQLException,ClassNotFoundException{
-        Class.forName("org.mariadb.jdbc.Driver");
         String sql="INSERT INTO users(name,email,phone,password_hash) VALUES (?,?,?,?)";
 
-        try (Connection con=DriverManager.getConnection("jdbc:mariadb://localhost:3306/clinic","root","");
+        try (Connection con = DBUtil.getConnection();
         PreparedStatement ps= con.prepareStatement(sql)){
             ps.setString(1, name);
             ps.setString(2, email);

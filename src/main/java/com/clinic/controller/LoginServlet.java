@@ -19,10 +19,10 @@ public class LoginServlet extends HttpServlet {
         }
         try{
             String name=new UserDao().checkLogin(email, password);
-            if(name== null){
-                res.getWriter().println("wrong email or password");
-                return;
-            }
+            if (name == null) {
+            res.sendRedirect("login.html#error");  // back to login, showing the error
+            return;
+        }
             req.getSession().setAttribute("userName", name);
             req.getSession().setAttribute("userEmail", email);
             req.getSession().setAttribute("role", new UserDao().findRole(email));

@@ -1,5 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
 <meta http-equiv="refresh" content="30">   <%-- reload every 30 seconds --%>
 <h1>Live Queue</h1>
 <c:forEach var="i" items="${items}">       <%-- one block per appointment --%>

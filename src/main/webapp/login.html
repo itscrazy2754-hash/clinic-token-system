@@ -1,7 +1,16 @@
+<!DOCTYPE html>
 <meta charset="UTF-8">
-<h1>Login</h1>
-<form action="login" method="post">
-    <p>Email: <input type="email" name="email" required></p>
-    <p>Password: <input type="password" name="password" required></p>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Login - Sunrise Care Clinic</title>
+<link rel="stylesheet" href="css/style.css">
+
+<form class="login-card" action="login" method="post">
+    <h1>Login</h1>
+    <p id="registered" class="success">Registration successful. Please log in.</p>
+    <p id="error" class="error">Incorrect email or password. Please try again.</p>
+    <p><input type="email" name="email" placeholder="Email" required></p>
+    <p><input type="password" name="password" placeholder="Password" required></p>
     <button type="submit">Login</button>
+    <p class="center"><a href="register.html">New patient? Register</a></p>
+    <p class="center"><a href="index.html">Back to home</a></p>
 </form>

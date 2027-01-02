@@ -1,13 +1,9 @@
 package com.clinic.dao;
 import java.sql.*;
 import java.util.*;
+import com.clinic.util.DBUtil;
 
 public class QueueDao {
-    private Connection connect() throws SQLException,ClassNotFoundException{
-        Class.forName("org.mariadb.jdbc.Driver");
-        return DriverManager.getConnection("jdbc:mariadb://localhost:3306/clinic","root","");
-    }
-
     public List<Map<String, Object>> liveStatus(String email)
         throws SQLException, ClassNotFoundException {
     List<Map<String, Object>> list = new ArrayList<>();
@@ -24,7 +20,7 @@ public class QueueDao {
             + "WHERE u.email = ? AND a.appt_date = CURDATE() " 
             + "AND a.status NOT IN ('DONE','CANCELLED') "                        
             + "ORDER BY a.slot_time";
-    try (Connection con = connect();
+    try (Connection con = DBUtil.getConnection();
          PreparedStatement ps = con.prepareStatement(sql)) {
         ps.setString(1, email);                              // fill in the ?
         try (ResultSet rs = ps.executeQuery()) {
@@ -52,7 +48,7 @@ public class QueueDao {
         +"AND a.status<> 'CANCELLED' "
         +"ORDER BY d.name,a.token_no ";
 
-        try(Connection con= connect();
+        try(Connection con= DBUtil.getConnection();
         PreparedStatement ps = con.prepareStatement(sql);
         ResultSet rs= ps.executeQuery()){
             while(rs.next()){
@@ -74,7 +70,7 @@ public class QueueDao {
                     +"WHEN 'CHECKED_IN' THEN 'IN_CONSULTATION' "
                     +"ELSE 'DONE' END "
                     +"WHERE id = ? AND status = ? ";
-        try(Connection con = connect();
+        try(Connection con = DBUtil.getConnection();
             PreparedStatement ps=con.prepareStatement(sql)){
             ps.setInt(1,id);
             ps.setString(2, current);

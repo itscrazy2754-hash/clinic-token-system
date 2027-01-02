@@ -1,5 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
 <h1>My Appointments</h1>
 <c:forEach var="a" items="${appointments}">
     <p>Token ${a.token}: <c:out value="${a.doctor}" />,
