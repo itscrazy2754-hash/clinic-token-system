@@ -25,6 +25,7 @@ public class LoginServlet extends HttpServlet {
             }
             req.getSession().setAttribute("userName", name);
             req.getSession().setAttribute("userEmail", email);
+            req.getSession().setAttribute("role", new UserDao().findRole(email));
             req.changeSessionId();
             res.sendRedirect("dashboard");
         }catch(SQLException | ClassNotFoundException e){

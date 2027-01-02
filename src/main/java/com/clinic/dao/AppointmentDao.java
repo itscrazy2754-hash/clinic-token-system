@@ -36,9 +36,23 @@ public class AppointmentDao {
         }
     }
 
+    public void cancel(int id,String email)throws SQLException,ClassNotFoundException{
+        Class.forName("org.mariadb.jdbc.Driver");
+        String sql="UPDATE appointments SET status='CANCELLED' "+"WHERE id= ? and status = 'BOOKED' "
+                    +"AND patient_id = (SELECT id FROM users WHERE email=?)";
+        
+        try(Connection con=DriverManager.getConnection("jdbc:mariadb://localhost:3306/clinic","root","");
+            PreparedStatement ps=con.prepareStatement(sql)){
+                ps.setInt(1,id);
+                ps.setString(2, email);
+                ps.executeUpdate();
+            }
+
+    }
+
     public List<Map<String,Object>> findByEmail(String email) throws SQLException,ClassNotFoundException{
         Class.forName("org.mariadb.jdbc.Driver");
-        String sql = "SELECT d.name, a.appt_date, a.slot_time, a.token_no, a.status "
+        String sql = "SELECT a.id,d.name, a.appt_date, a.slot_time, a.token_no, a.status "
         +"FROM appointments a "
         +"JOIN doctors d ON a.doctor_id = d.id "
         +"JOIN users u on a.patient_id = u.id "
@@ -53,6 +67,7 @@ public class AppointmentDao {
         try(ResultSet rs= ps.executeQuery()){
             while(rs.next()){
                 list.add(Map.of(
+                    "id",rs.getInt("id"),
                     "doctor",rs.getString("name"),
                     "date",rs.getString("appt_date"),
                     "time",rs.getString("slot_time"),

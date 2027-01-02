@@ -2,6 +2,17 @@ package com.clinic.dao;
 import org.mindrot.jbcrypt.BCrypt;
 import java.sql.*;
 public class UserDao{
+
+    public String findRole(String email) throws SQLException,ClassNotFoundException{
+        Class.forName("org.mariadb.jdbc.Driver");
+        try(Connection con = DriverManager.getConnection("jdbc:mariadb://localhost:3306/clinic","root","");
+        PreparedStatement ps = con.prepareStatement("SELECT role FROM users WHERE email=?")){
+            ps.setString(1,email);
+            try(ResultSet rs =ps.executeQuery()){
+                return rs.next() ? rs.getString("role") : null;
+            }
+        }
+    }
     public String checkLogin(String email,String password)throws SQLException,ClassNotFoundException{
         Class.forName("org.mariadb.jdbc.Driver");
         String sql = "SELECT name,password_hash FROM users WHERE email = ?";
